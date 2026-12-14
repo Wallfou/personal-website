@@ -1,0 +1,100 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { Pond } from "@/lib/asciiBoat";
+
+const FRAME_MS = 1000 / 30;
+// the still frame for reduced-motion visitors is simulated this many steps
+// first, so it shows the boat with a wake behind it
+const STILL_FRAME_STEPS = 90;
+
+/**
+ * A small text-art boat that wanders around this element on a random course,
+ * leaving a rippling wake on the water behind it.
+ */
+export default function AsciiBoat({ className = "" }: { className?: string }) {
+  const ref = useRef<HTMLPreElement>(null);
+
+  useEffect(() => {
+    const pre = ref.current;
+    if (!pre) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let pond: Pond | null = null;
+
+    const resize = () => {
+      const probe = document.createElement("span");
+      probe.textContent = "M".repeat(20);
+      pre.replaceChildren(probe);
+      const charWidth = probe.getBoundingClientRect().width / 20;
+      const lineHeight = parseFloat(getComputedStyle(pre).lineHeight);
+      pre.replaceChildren();
+
+      const cols = Math.floor(pre.clientWidth / charWidth);
+      const rows = Math.floor(pre.clientHeight / lineHeight);
+      if (!charWidth || cols < 20 || rows < 8) {
+        pond = null;
+        return;
+      }
+      if (pond && pond.cols === cols && pond.rows === rows) return;
+
+      // a resize starts the water fresh but keeps the boat where it was
+      const next = new Pond(cols, rows, charWidth, lineHeight);
+      if (pond) next.carryBoatFrom(pond);
+      if (reduceMotion) {
+        for (let i = 0; i < STILL_FRAME_STEPS; i++) next.step(1 / 30);
+      }
+      pond = next;
+    };
+
+    const render = () => {
+      pre.textContent = pond ? pond.toString() : "";
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      resize();
+      render();
+    });
+    resizeObserver.observe(pre);
+
+    // visitors who ask for less motion get a single still frame
+    if (reduceMotion) return () => resizeObserver.disconnect();
+
+    // pause while the hero is scrolled out of view
+    let visible = true;
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    });
+    visibilityObserver.observe(pre);
+
+    let raf = 0;
+    let last = performance.now();
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const elapsed = now - last;
+      if (!visible) {
+        last = now;
+        return;
+      }
+      if (elapsed < FRAME_MS) return;
+      last = now;
+      pond?.step(Math.min(0.1, elapsed / 1000));
+      render();
+    };
+    raf = requestAnimationFrame(frame);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
+    };
+  }, []);
+
+  return (
+    <pre
+      ref={ref}
+      aria-hidden="true"
+      className={`select-none overflow-hidden whitespace-pre font-mono text-[8px] leading-[9px] text-[#2a2a2a] ${className}`}
+    />
+  );
+}
