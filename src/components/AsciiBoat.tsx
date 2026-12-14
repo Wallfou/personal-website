@@ -127,9 +127,9 @@ export default function AsciiBoat({ className = "" }: { className?: string }) {
         style={{ marginLeft: -width / 2, marginTop: -height / 2 }}
       >
         <g stroke="#111" strokeLinejoin="round" strokeLinecap="round">
-          {/* hull: square stern, straight sides, pointed bow */}
+          {/* hull: slender, with a rounded stern and a long taper to a pointed bow */}
           <path
-            d="M -30 -12 L 2 -12 C 17 -12 27 -7 32 0 C 27 7 17 12 2 12 L -30 12 Q -32 12 -32 10 L -32 -10 Q -32 -12 -30 -12 Z"
+            d="M -24 -9 L -2 -9 C 16 -9 27 -5 32 0 C 27 5 16 9 -2 9 L -24 9 C -29 9 -32 5 -32 0 C -32 -5 -29 -9 -24 -9 Z"
             fill="#fff"
             strokeWidth={1.5}
           />
