@@ -127,11 +127,12 @@ export default function AsciiBoat({ className = "" }: { className?: string }) {
         style={{ marginLeft: -width / 2, marginTop: -height / 2 }}
       >
         <g stroke="#111" strokeLinejoin="round" strokeLinecap="round">
-          {/* hull: slender, with a rounded stern and a long taper to a pointed bow */}
+          {/* hull: slender, with a flat stern softened at the corners and a long
+              taper to a pointed bow */}
           <path
-            d="M -24 -9 L -2 -9 C 16 -9 27 -5 32 0 C 27 5 16 9 -2 9 L -24 9 C -29 9 -32 5 -32 0 C -32 -5 -29 -9 -24 -9 Z"
+            d="M -28 -9 L -2 -9 C 16 -9 27 -5 32 0 C 27 5 16 9 -2 9 L -28 9 C -30.5 9 -32 7.5 -32 5 L -32 -5 C -32 -7.5 -30.5 -9 -28 -9 Z"
             fill="#fff"
-            strokeWidth={1.5}
+            strokeWidth={1.1}
           />
         </g>
       </svg>
