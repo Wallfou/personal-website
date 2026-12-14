@@ -15,8 +15,9 @@ const DRAWING_HEIGHT = 28;
 const DRAWING_SCALE = BOAT_LENGTH / 64;
 
 /**
- * A small, minimal black-and-white boat, seen from above, that wanders around
- * this element on a random course. Its wake ripples out behind it as text art.
+ * A small boat, drawn as a plain black outline seen from above, that wanders
+ * around this element on a random course. Its wake ripples out behind it as
+ * text art.
  */
 export default function AsciiBoat({ className = "" }: { className?: string }) {
   const waterRef = useRef<HTMLPreElement>(null);
@@ -126,16 +127,12 @@ export default function AsciiBoat({ className = "" }: { className?: string }) {
         style={{ marginLeft: -width / 2, marginTop: -height / 2 }}
       >
         <g stroke="#111" strokeLinejoin="round" strokeLinecap="round">
-          {/* outboard motor */}
-          <rect x={-37} y={-3} width={6} height={6} rx={1.5} fill="#111" stroke="none" />
           {/* hull: square stern, straight sides, pointed bow */}
           <path
             d="M -30 -12 L 2 -12 C 17 -12 27 -7 32 0 C 27 7 17 12 2 12 L -30 12 Q -32 12 -32 10 L -32 -10 Q -32 -12 -30 -12 Z"
             fill="#fff"
             strokeWidth={1.5}
           />
-          {/* windshield */}
-          <path d="M 6 -8 Q 12 0 6 8" fill="none" strokeWidth={1.5} />
         </g>
       </svg>
     </div>
