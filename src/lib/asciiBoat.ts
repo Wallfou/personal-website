@@ -89,6 +89,26 @@ export class Pond {
   }
 
   /**
+   * Places the boat just past the left or right edge, out of sight, aimed at
+   * a spot a little way into its region, so it glides in before it starts
+   * wandering.
+   */
+  enterFromSide() {
+    const b = this.bounds();
+    const fromLeft = this.rng() < 0.5;
+    const span = b.right - b.left;
+    const reach = span * (0.15 + 0.2 * this.rng());
+    const boat = this.boat;
+    boat.x = fromLeft ? -BOAT_LENGTH : this.width + BOAT_LENGTH;
+    boat.y = b.top + (b.bottom - b.top) * (0.2 + 0.6 * this.rng());
+    boat.targetX = fromLeft ? b.left + reach : b.right - reach;
+    boat.targetY = b.top + (b.bottom - b.top) * this.rng();
+    boat.targetAge = 0;
+    boat.heading = Math.atan2(boat.targetY - boat.y, boat.targetX - boat.x);
+    boat.speed = CRUISE_SPEED;
+  }
+
+  /**
    * The region the boat wanders in: the middle of the pond, inset from the
    * edges by at least enough room for the hull to turn back without leaving.
    * In a very short pond the region collapses to a line through the middle.

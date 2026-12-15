@@ -15,9 +15,9 @@ const DRAWING_HEIGHT = 28;
 const DRAWING_SCALE = BOAT_LENGTH / 64;
 
 /**
- * A small boat, drawn as a plain black outline seen from above, that wanders
- * around this element on a random course. Its wake ripples out behind it as
- * text art.
+ * A small boat, drawn as a plain black outline seen from above, that glides
+ * in from off the side of the screen and then wanders around this element on
+ * a random course. Its wake ripples out behind it as text art.
  */
 export default function AsciiBoat({ className = "" }: { className?: string }) {
   const waterRef = useRef<HTMLPreElement>(null);
@@ -47,9 +47,11 @@ export default function AsciiBoat({ className = "" }: { className?: string }) {
       }
       if (pond && pond.cols === cols && pond.rows === rows) return;
 
-      // a resize starts the water fresh but keeps the boat where it was
+      // a resize starts the water fresh but keeps the boat where it was; on
+      // first load the boat glides in from off the side of the screen
       const next = new Pond(cols, rows, charWidth, lineHeight);
       if (pond) next.carryBoatFrom(pond);
+      else if (!reduceMotion) next.enterFromSide();
       if (reduceMotion) {
         for (let i = 0; i < STILL_FRAME_STEPS; i++) next.step(1 / 30);
       }
